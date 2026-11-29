@@ -75,9 +75,14 @@ function disarm() {
 export function sync() { if (busy) return; if (cfg.depth() > 0) arm(); else disarm(); }
 
 async function onBack() {
-  sync();          // se rearma ya: si app.js pregunta algo, otro "atrás" no debe sacar de la app
+  const d = document.querySelector('dialog[open]');   // atrás con una pregunta abierta = cancelar
+  if (d) { d.close(); sync(); return; }
   busy = true;
-  try { await cfg.back(); } finally { busy = false; }
+  const p = cfg.back();   // si pregunta algo, la ventana ya está abierta al volver de aquí
+  busy = false;
+  sync();          // se rearma tras abrir la ventana: el siguiente "atrás" llega antes a esta guarda que a la de la ventana
+  busy = true;
+  try { await p; } finally { busy = false; }
   sync();
 }
 
